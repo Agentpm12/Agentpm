@@ -1,0 +1,22 @@
+{
+  "name": "summarize-thread",
+  "version": "1.0.0",
+  "description": "Summarize a Slack or Discord thread into bullet points: decisions, action items, open questions.",
+  "trigger_patterns": [
+    "summarize this thread",
+    "tldr of the thread",
+    "what did we decide in this thread"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "thread_url": { "type": "string", "description": "URL of the thread", "required": true },
+    "format": { "type": "string", "enum": ["bullets", "prose"], "default": "bullets" }
+  },
+  "tools_required": ["http", "llm"],
+  "tags": ["productivity", "summarization", "chat"],
+  "steps": [
+    { "id": "fetch", "tool": "http", "description": "Fetch all messages from the thread" },
+    { "id": "extract", "tool": "llm", "description": "Extract decisions, action items, and open questions" },
+    { "id": "render", "tool": "llm", "description": "Render as {{format}}" }
+  ]
+}

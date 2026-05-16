@@ -1,0 +1,23 @@
+{
+  "name": "post-to-discord",
+  "version": "1.0.0",
+  "description": "Post a message to a Discord channel via a webhook URL. Supports embeds and threaded replies.",
+  "trigger_patterns": [
+    "post this to discord",
+    "send to the discord channel",
+    "announce in discord"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "webhook_url": { "type": "string", "required": true, "description": "Discord webhook URL" },
+    "content": { "type": "string", "required": true },
+    "thread_id": { "type": "string", "description": "Optional thread ID to reply into" },
+    "embeds": { "type": "array", "description": "Optional Discord embed objects" }
+  },
+  "tools_required": ["http"],
+  "tags": ["chat", "discord", "notification"],
+  "steps": [
+    { "id": "validate", "description": "Sanity-check the webhook URL format" },
+    { "id": "post", "tool": "http", "action": "POST {{webhook_url}}", "inputs": { "content": "{{content}}", "embeds": "{{embeds}}" } }
+  ]
+}

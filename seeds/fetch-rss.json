@@ -1,0 +1,22 @@
+{
+  "name": "fetch-rss",
+  "version": "1.0.0",
+  "description": "Fetch and parse an RSS or Atom feed, returning the latest N items as structured records.",
+  "trigger_patterns": [
+    "fetch the rss feed",
+    "what's new on this blog",
+    "latest items from the feed"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "url": { "type": "string", "description": "Feed URL", "required": true },
+    "limit": { "type": "number", "default": 10 }
+  },
+  "tools_required": ["http"],
+  "tags": ["feeds", "news", "monitoring"],
+  "steps": [
+    { "id": "fetch", "tool": "http", "action": "GET {{url}}" },
+    { "id": "parse", "description": "Detect RSS 2.0 vs Atom and decode entries" },
+    { "id": "trim", "description": "Return at most {{limit}} items, newest first" }
+  ]
+}

@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+.cache/
+.turbo/
+.DS_Store
+*.log
+.env
+.env.local
+
+# SkillHub local data
+data/
+~/.skillhub/
+
+# Editor
+.vscode/
+.idea/
+*.swp

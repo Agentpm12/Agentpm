@@ -1,0 +1,22 @@
+{
+  "name": "run-tests",
+  "version": "1.0.0",
+  "description": "Detect the project's test runner, run the suite, and report failures with file:line context.",
+  "trigger_patterns": [
+    "run the tests",
+    "run unit tests",
+    "check if tests pass"
+  ],
+  "frameworks": ["hermes", "openclaw", "generic"],
+  "parameters": {
+    "pattern": { "type": "string", "description": "Optional test name pattern" },
+    "watch": { "type": "boolean", "default": false }
+  },
+  "tools_required": ["shell", "fs"],
+  "tags": ["testing", "ci", "developer-loop"],
+  "steps": [
+    { "id": "detect", "tool": "fs", "description": "Inspect package.json / pyproject.toml / Cargo.toml to detect the runner" },
+    { "id": "run", "tool": "shell", "description": "Invoke the runner (e.g. pnpm test, pytest, cargo test)" },
+    { "id": "parse", "description": "Parse failures into structured {file, line, message}" }
+  ]
+}

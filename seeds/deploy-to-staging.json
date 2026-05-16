@@ -1,0 +1,22 @@
+{
+  "name": "deploy-to-staging",
+  "version": "1.0.0",
+  "description": "Builds the current branch and pushes it to the staging cluster. Waits for the rollout to settle and reports the resulting pod state.",
+  "trigger_patterns": [
+    "deploy to staging",
+    "push to staging",
+    "ship the branch to staging"
+  ],
+  "frameworks": ["hermes", "openclaw", "generic"],
+  "parameters": {
+    "branch": { "type": "string", "description": "Branch to deploy", "default": "HEAD" },
+    "service": { "type": "string", "description": "Kubernetes deployment name", "default": "api" }
+  },
+  "tools_required": ["shell", "docker", "kubectl"],
+  "tags": ["devops", "deploy", "kubernetes"],
+  "steps": [
+    { "id": "push", "tool": "shell", "action": "git push origin {{branch}}:staging" },
+    { "id": "wait", "tool": "shell", "action": "kubectl rollout status deploy/{{service}} -n staging --timeout=5m" },
+    { "id": "report", "tool": "shell", "action": "kubectl get pods -n staging -l app={{service}}" }
+  ]
+}
