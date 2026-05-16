@@ -2,10 +2,10 @@
  * Local semantic embeddings via @xenova/transformers (all-MiniLM-L6-v2).
  *
  * The model loads lazily on first use — startup stays fast and embedding
- * is skippable in test or CI environments via SKILLHUB_DISABLE_EMBEDDINGS=1.
+ * is skippable in test or CI environments via SKILLPACK_DISABLE_EMBEDDINGS=1.
  */
 
-import type { SkillManifestCore } from "@skillhub/shared";
+import type { SkillManifestCore } from "@skillpack/shared";
 
 export const EMBED_DIM = 384;
 

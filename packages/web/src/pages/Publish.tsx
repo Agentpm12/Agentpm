@@ -1,3 +1,5 @@
+import { CopyableCode } from "../components/CopyButton.js";
+
 export function PublishPage() {
   return (
     <article className="prose max-w-none space-y-6">
@@ -9,21 +11,22 @@ export function PublishPage() {
       </header>
 
       <Step n={1} title="Install the CLI">
-        <pre className="code block whitespace-pre-wrap text-xs p-3">npm i -g @skillhub/cli</pre>
+        <CopyableCode value="npm i -g @skillpack/cli" />
       </Step>
 
       <Step n={2} title="Generate an identity">
-        <pre className="code block whitespace-pre-wrap text-xs p-3">skillhub init</pre>
+        <CopyableCode value="skillpack init" />
         <p className="text-sm text-ink-600">
-          This writes <code className="code">~/.skillhub/keys.json</code>. The first 12 hex chars of your public key
+          This writes <code className="code">~/.skillpack/keys.json</code>. The first 12 hex chars of your public key
           become your <em>author handle</em>. Treat the private key like an SSH key — anyone holding it can publish
           under your name.
         </p>
       </Step>
 
       <Step n={3} title="Write a skill.json">
-        <pre className="code block whitespace-pre-wrap text-xs p-3">
-{`{
+        <CopyableCode
+          language="json"
+          value={`{
   "name": "deploy-to-staging",
   "version": "1.0.0",
   "description": "Builds the current branch and pushes it to the staging cluster.",
@@ -38,7 +41,7 @@ export function PublishPage() {
     { "tool": "shell", "action": "kubectl rollout status deploy/api -n staging" }
   ]
 }`}
-        </pre>
+        />
         <p className="text-sm text-ink-600">
           You don't need to fill in <code className="code">author_pubkey</code> or
           <code className="code">signature</code>; the CLI adds them at publish time.
@@ -46,7 +49,7 @@ export function PublishPage() {
       </Step>
 
       <Step n={4} title="Publish">
-        <pre className="code block whitespace-pre-wrap text-xs p-3">skillhub publish ./skill.json</pre>
+        <CopyableCode value="skillpack publish ./skill.json" />
         <p className="text-sm text-ink-600">
           The CLI canonicalizes the manifest, signs it with your private key, and POSTs it to the registry.
           The server re-verifies the signature before accepting the upload.
@@ -54,10 +57,10 @@ export function PublishPage() {
       </Step>
 
       <Step n={5} title="Install on another machine">
-        <pre className="code block whitespace-pre-wrap text-xs p-3">
-{`skillhub install <handle>/deploy-to-staging
-# verifies signature, drops into ~/.skillhub/skills/`}
-        </pre>
+        <CopyableCode
+          value={`skillpack install <handle>/deploy-to-staging
+# verifies signature, drops into ~/.skillpack/skills/`}
+        />
       </Step>
 
       <div className="card text-sm">

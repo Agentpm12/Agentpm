@@ -6,7 +6,7 @@ import { openDb } from "./db.js";
 import { SkillStorage } from "./storage.js";
 import { EmbeddingService } from "./embeddings.js";
 import type { ServerConfig } from "./config.js";
-import { compareVersions, FrameworkSchema } from "@skillhub/shared";
+import { compareVersions, FrameworkSchema } from "@skillpack/shared";
 import { ZodError } from "zod";
 
 export interface ServerHandle {
@@ -61,7 +61,8 @@ export async function buildServer(config: ServerConfig): Promise<ServerHandle> {
     const versions = registry.listVersions(author, name);
     if (versions.length === 0) return reply.status(404).send({ error: "skill not found" });
     const latest = [...versions].sort((a, b) => compareVersions(a.version, b.version)).pop()!;
-    return { author, name, latest: latest.version, versions };
+    const downloads = registry.downloadStats(author, name);
+    return { author, name, latest: latest.version, versions, downloads };
   });
 
   app.get("/v1/skills/:author/:name/:version", async (req, reply) => {
@@ -75,6 +76,7 @@ export async function buildServer(config: ServerConfig): Promise<ServerHandle> {
     const { author, name, version } = req.params as Record<string, string>;
     const tarball = registry.tarballPathFor(author, name, version);
     if (!tarball || !fs.existsSync(tarball)) return reply.status(404).send({ error: "tarball not found" });
+    registry.recordDownload(author, name, version);
     reply.header("Content-Type", "application/gzip");
     reply.header("Content-Disposition", `attachment; filename="${name}-${version}.tgz"`);
     return reply.send(fs.createReadStream(tarball));

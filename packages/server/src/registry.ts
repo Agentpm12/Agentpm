@@ -5,7 +5,7 @@ import {
   type Framework,
   type SkillRecord,
   compareVersions,
-} from "@skillhub/shared";
+} from "@skillpack/shared";
 import type { DB } from "./db.js";
 import { SkillStorage, ConflictError } from "./storage.js";
 import { EmbeddingService, vectorToBlob, blobToVector, cosineSimilarity } from "./embeddings.js";
@@ -132,6 +132,31 @@ export class Registry {
       .prepare("SELECT tarball_path FROM skill_versions WHERE author=? AND name=? AND version=?")
       .get(author, name, version) as { tarball_path?: string } | undefined;
     return row?.tarball_path ?? null;
+  }
+
+  recordDownload(author: string, name: string, version: string): void {
+    this.db
+      .prepare(`
+        INSERT INTO downloads (author, name, version, count, last_at)
+        VALUES (?, ?, ?, 1, ?)
+        ON CONFLICT(author, name, version) DO UPDATE SET
+          count = count + 1,
+          last_at = excluded.last_at
+      `)
+      .run(author, name, version, Date.now());
+  }
+
+  downloadStats(author: string, name: string): { total: number; per_version: Record<string, number> } {
+    const rows = this.db
+      .prepare("SELECT version, count FROM downloads WHERE author=? AND name=?")
+      .all(author, name) as Array<{ version: string; count: number }>;
+    const per_version: Record<string, number> = {};
+    let total = 0;
+    for (const r of rows) {
+      per_version[r.version] = r.count;
+      total += r.count;
+    }
+    return { total, per_version };
   }
 
   async search(opts: SearchOptions): Promise<SearchHit[]> {

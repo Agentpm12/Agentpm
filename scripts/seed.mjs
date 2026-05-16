@@ -16,7 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const SEEDS_DIR = path.join(ROOT, "seeds");
 const KEYS_PATH = path.join(ROOT, "data", "seed-keys.json");
-const REGISTRY = process.env.SKILLHUB_REGISTRY ?? "http://127.0.0.1:3030";
+const REGISTRY = process.env.SKILLPACK_REGISTRY ?? "http://127.0.0.1:3030";
 
 async function loadOrCreateKeys() {
   if (fs.existsSync(KEYS_PATH)) {

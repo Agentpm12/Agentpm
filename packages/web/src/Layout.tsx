@@ -6,14 +6,14 @@ export function Layout() {
       <header className="border-b border-ink-200 bg-white">
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between">
           <Link to="/" className="font-semibold no-underline text-ink-900">
-            <span className="font-mono text-ink-400">~$</span> skillhub
+            <span className="font-mono text-ink-400">~$</span> skillpack
           </Link>
           <nav className="flex items-center gap-4 text-sm">
             <NavItem to="/">Search</NavItem>
             <NavItem to="/publish">Publish</NavItem>
             <NavItem to="/keys">My keys</NavItem>
             <a
-              href="https://github.com/skillhub/skillhub"
+              href="https://github.com/Agentpm12/Agentpm"
               className="text-ink-400 hover:text-ink-900"
               target="_blank"
               rel="noreferrer"

@@ -4,7 +4,7 @@ import { pipeline } from "node:stream/promises";
 import * as tar from "tar-stream";
 import { Readable } from "node:stream";
 import { createGzip, createGunzip } from "node:zlib";
-import type { SignedSkillManifest } from "@skillhub/shared";
+import type { SignedSkillManifest } from "@skillpack/shared";
 
 export interface PathSpec {
   author: string;

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { downloadUrl, getManifest, getSkill } from "../api.js";
-import type { SignedSkillManifest, SkillRecord } from "@skillhub/shared";
+import type { SignedSkillManifest, SkillRecord } from "@skillpack/shared";
+import { CopyableCode } from "../components/CopyButton.js";
+import { ManifestViewer } from "../components/ManifestViewer.js";
 
 export function SkillPage() {
   const { author, name, version } = useParams<{ author: string; name: string; version?: string }>();
@@ -9,6 +11,7 @@ export function SkillPage() {
   const [versions, setVersions] = useState<SkillRecord[]>([]);
   const [latest, setLatest] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [downloads, setDownloads] = useState<{ total: number } | null>(null);
 
   useEffect(() => {
     if (!author || !name) return;
@@ -18,6 +21,7 @@ export function SkillPage() {
         if (cancelled) return;
         setVersions(info.versions);
         setLatest(info.latest);
+        setDownloads((info as { downloads?: { total: number } }).downloads ?? null);
         const v = version ?? info.latest;
         const m = await getManifest(author, name, v);
         if (!cancelled) setManifest(m);
@@ -48,12 +52,15 @@ export function SkillPage() {
 
       <section className="card space-y-2">
         <h2 className="text-sm font-semibold">Install</h2>
-        <pre className="code overflow-x-auto whitespace-pre-wrap text-xs">
-{`skillhub install ${author}/${name}${version ? `@${version}` : ""}`}
-        </pre>
+        <CopyableCode
+          value={`skillpack install ${author}/${name}${version ? `@${version}` : ""}`}
+        />
         <p className="text-xs text-ink-400">
           The CLI verifies the ed25519 signature against{" "}
           <span className="font-mono">{manifest.author_pubkey.slice(0, 30)}…</span>
+          {downloads && downloads.total > 0 && (
+            <> · {downloads.total.toLocaleString()} install{downloads.total === 1 ? "" : "s"}</>
+          )}
         </p>
       </section>
 
@@ -84,6 +91,11 @@ export function SkillPage() {
           </div>
         </section>
       )}
+
+      <section>
+        <h2 className="text-sm font-semibold mb-2">Manifest</h2>
+        <ManifestViewer manifest={manifest} />
+      </section>
 
       {versions.length > 1 && (
         <section>

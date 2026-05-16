@@ -1,5 +1,5 @@
 {
-  "name": "@skillhub/shared",
+  "name": "@skillpack/shared",
   "version": "0.1.0",
   "description": "Shared types, manifest schema, signing primitives",
   "license": "MIT",

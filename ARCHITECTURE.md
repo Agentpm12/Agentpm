@@ -22,7 +22,7 @@
                                        │ /v1/* (proxied in dev)
                                        ▼
         ┌──────────────┐         ┌─────────────────────────────────────┐
-        │ skillhub CLI │ ──REST─▶│             server (Fastify)        │
+        │ skillpack CLI │ ──REST─▶│             server (Fastify)        │
         │ (init,       │         │  ┌────────────────────────────────┐ │
         │  publish,    │         │  │  Registry (publish/search)     │ │
         │  search,     │         │  ├────────────────────────────────┤ │
@@ -49,8 +49,8 @@
 
 ## Data flow: publish
 
-1. CLI loads the local keypair from `~/.skillhub/keys.json`.
-2. CLI parses the manifest with the Zod schema in `@skillhub/shared`.
+1. CLI loads the local keypair from `~/.skillpack/keys.json`.
+2. CLI parses the manifest with the Zod schema in `@skillpack/shared`.
 3. CLI canonicalizes the manifest (sorted keys, no whitespace) and signs
    the bytes with Ed25519 (`@noble/ed25519`). The signature goes into the
    `signature` field.
@@ -90,7 +90,7 @@ file. This means:
 
 - No race between writing metadata and writing search state — they're in
   the same transaction.
-- A backup is `cp skillhub.db skillhub.db.bak`.
+- A backup is `cp skillpack.db skillpack.db.bak`.
 - Production migration to Postgres swaps the connection layer; the
   schema is already vanilla SQL.
 
@@ -110,7 +110,7 @@ runs in CLI, server, and browser.
 
 The `.skill` format Hermes uses is the most fleshed-out community spec
 for portable agent skills, and adopting it as a superset means existing
-Hermes skills publish unchanged. The extra fields SkillHub adds
+Hermes skills publish unchanged. The extra fields Skillpack adds
 (`author_pubkey`, `signature`, `frameworks`, `tags`, `homepage`) sit
 alongside the Hermes fields without colliding.
 
@@ -118,7 +118,7 @@ alongside the Hermes fields without colliding.
 
 - The registry **can** refuse to serve content.
 - The registry **cannot** forge a manifest under someone else's name —
-  the signature is verified end-to-end by `skillhub install`.
+  the signature is verified end-to-end by `skillpack install`.
 - A signed manifest is self-authenticating. You can copy a tarball
   out-of-band and verify it offline.
 - The CLI never trusts the server's claim of "latest version" without

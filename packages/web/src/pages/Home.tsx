@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { search } from "../api.js";
-import type { SkillRecord } from "@skillhub/shared";
+import type { SkillRecord } from "@skillpack/shared";
 
 const FRAMEWORKS = ["", "hermes", "openclaw", "openhuman", "generic"];
 

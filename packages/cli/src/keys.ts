@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { generateKeypair, publicKeyFromPrivate, type Keypair } from "@skillhub/shared";
+import { generateKeypair, publicKeyFromPrivate, type Keypair } from "@skillpack/shared";
 import { ensureHome, HOME, KEYS_PATH } from "./paths.js";
 
 export interface KeyStore {
@@ -36,7 +36,7 @@ export async function initKeys(opts: { force?: boolean } = {}): Promise<KeyStore
 
 export async function activeKeypair(): Promise<Keypair> {
   const store = loadKeys();
-  if (!store) throw new Error(`no keypair found. Run "skillhub init" first (looked in ${KEYS_PATH}).`);
+  if (!store) throw new Error(`no keypair found. Run "skillpack init" first (looked in ${KEYS_PATH}).`);
   if (store.active && store.identities?.[store.active]) return store.identities[store.active];
   // Validate that public matches private — guards against hand-edited files.
   const derived = await publicKeyFromPrivate(store.default.privateKey);

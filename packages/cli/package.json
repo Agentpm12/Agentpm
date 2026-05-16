@@ -1,11 +1,11 @@
 {
-  "name": "@skillhub/cli",
+  "name": "@skillpack/cli",
   "version": "0.1.0",
-  "description": "skillhub command-line client",
+  "description": "skillpack command-line client",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "skillhub": "./dist/bin.js"
+    "skillpack": "./dist/bin.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/bin.js', 0o755)\"",
@@ -13,7 +13,7 @@
     "start": "node dist/bin.js"
   },
   "dependencies": {
-    "@skillhub/shared": "workspace:*",
+    "@skillpack/shared": "workspace:*",
     "kleur": "^4.1.5"
   },
   "devDependencies": {

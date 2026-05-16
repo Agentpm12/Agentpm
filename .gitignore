@@ -8,9 +8,9 @@ build/
 .env
 .env.local
 
-# SkillHub local data
+# Skillpack local data
 data/
-~/.skillhub/
+~/.skillpack/
 
 # Editor
 .vscode/

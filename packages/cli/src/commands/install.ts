@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import kleur from "kleur";
-import { verifyManifest } from "@skillhub/shared";
+import { verifyManifest } from "@skillpack/shared";
 import { ApiClient } from "../api.js";
 import { ensureHome, loadConfig, SKILLS_DIR } from "../paths.js";
 
 export async function cmdInstall(argv: string[]): Promise<void> {
   if (argv.length === 0) {
-    throw new Error("usage: skillhub install <author/name>[@version]");
+    throw new Error("usage: skillpack install <author/name>[@version]");
   }
   const spec = argv[0];
   const match = /^([a-z0-9_-]+)\/([a-z0-9_-]+)(?:@(.+))?$/i.exec(spec);

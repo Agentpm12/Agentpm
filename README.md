@@ -1,4 +1,4 @@
-# SkillHub
+# Skillpack
 
 An open-source, framework-agnostic skill registry for AI agents. Think
 "npm for agent skills": developers publish reusable skill manifests, other
@@ -14,30 +14,36 @@ custom framework.
 
 ```bash
 pnpm install
-pnpm --filter @skillhub/shared build       # other packages depend on this
-pnpm dev:server                            # http://127.0.0.1:3030
+pnpm --filter @skillpack/shared build       # other packages depend on this
+pnpm dev:server                             # http://127.0.0.1:3030
 # in another terminal:
-pnpm seed                                  # publish the 5 example skills
-pnpm dev:web                               # http://127.0.0.1:5173
+pnpm seed                                   # publish the 5 example skills
+pnpm dev:web                                # http://127.0.0.1:5173
+```
+
+Or with Docker:
+
+```bash
+docker compose up
 ```
 
 Try the CLI:
 
 ```bash
 cd packages/cli && pnpm build && npm link
-skillhub init
-skillhub search "deploy"
-skillhub install <handle>/deploy-to-staging
+skillpack init
+skillpack search "deploy"
+skillpack install <handle>/deploy-to-staging
 ```
 
 ## What's in the box
 
 | Package              | Purpose                                                  |
 | -------------------- | -------------------------------------------------------- |
-| `@skillhub/shared`   | Manifest schema (Zod), Ed25519 sign/verify, canonical JSON |
-| `@skillhub/server`   | Fastify REST API + SQLite + MCP server                   |
-| `@skillhub/cli`      | `skillhub` command-line client                           |
-| `@skillhub/web`      | React + Vite + Tailwind UI                               |
+| `@skillpack/shared`  | Manifest schema (Zod), Ed25519 sign/verify, canonical JSON |
+| `@skillpack/server`  | Fastify REST API + SQLite + MCP server                   |
+| `@skillpack/cli`     | `skillpack` command-line client                          |
+| `@skillpack/web`     | React + Vite + Tailwind UI                               |
 
 ## Manifest format
 
@@ -71,10 +77,15 @@ REST endpoints (see [`packages/server/src/server.ts`](packages/server/src/server
 - `GET /v1/skills/search?q=...&framework=...` — hybrid keyword + semantic
 - `GET /v1/skills/:author/:name` — list versions
 - `GET /v1/skills/:author/:name/:version` — full manifest
-- `GET /v1/skills/:author/:name/:version/download` — gzipped tarball
+- `GET /v1/skills/:author/:name/:version/download` — gzipped tarball (counts toward download stats)
 
 There's also an MCP server (`packages/server/src/mcp.ts`) so agents can
-call `search_skills` / `get_skill` from inside their own loop.
+call `search_skills`, `get_skill`, and `install_skill` from inside their
+own loop. Integration guides:
+
+- [Claude Desktop](docs/integrations/claude-desktop.md)
+- [Hermes Agent](docs/integrations/hermes.md)
+- [OpenClaw](docs/integrations/openclaw.md)
 
 ## Configuration
 
@@ -82,11 +93,11 @@ call `search_skills` / `get_skill` from inside their own loop.
 | ----------------------------- | ------------------------ | ----------------------------- |
 | `PORT`                        | `3030`                   | Server port                   |
 | `HOST`                        | `127.0.0.1`              | Bind address                  |
-| `SKILLHUB_DATA_DIR`           | `./data`                 | DB + skill files root         |
-| `SKILLHUB_DISABLE_EMBEDDINGS` | unset                    | Set to `1` to skip ML model   |
-| `SKILLHUB_EMBED_MODEL`        | `Xenova/all-MiniLM-L6-v2`| HuggingFace model id          |
-| `SKILLHUB_REGISTRY` (CLI)     | `http://127.0.0.1:3030`  | Registry URL the CLI talks to |
-| `SKILLHUB_HOME` (CLI)         | `~/.skillhub`            | Local keys + install root     |
+| `SKILLPACK_DATA_DIR`          | `./data`                 | DB + skill files root         |
+| `SKILLPACK_DISABLE_EMBEDDINGS`| unset                    | Set to `1` to skip ML model   |
+| `SKILLPACK_EMBED_MODEL`       | `Xenova/all-MiniLM-L6-v2`| HuggingFace model id          |
+| `SKILLPACK_REGISTRY` (CLI)    | `http://127.0.0.1:3030`  | Registry URL the CLI talks to |
+| `SKILLPACK_HOME` (CLI)        | `~/.skillpack`           | Local keys + install root     |
 
 ## Further reading
 

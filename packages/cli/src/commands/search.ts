@@ -15,7 +15,7 @@ export async function cmdSearch(argv: string[]): Promise<void> {
     else queryParts.push(a);
   }
   const query = queryParts.join(" ");
-  if (!query) throw new Error("usage: skillhub search <query> [--framework f] [--limit n] [--no-semantic]");
+  if (!query) throw new Error("usage: skillpack search <query> [--framework f] [--limit n] [--no-semantic]");
 
   const client = new ApiClient(loadConfig().registry);
   const hits = await client.search(query, { framework, limit, semantic });

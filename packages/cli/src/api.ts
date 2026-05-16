@@ -1,4 +1,4 @@
-import type { SignedSkillManifest, SkillRecord } from "@skillhub/shared";
+import type { SignedSkillManifest, SkillRecord } from "@skillpack/shared";
 
 export class ApiClient {
   constructor(private readonly registry: string) {}

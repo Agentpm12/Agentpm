@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { generateKeypair, type Keypair } from "@skillhub/shared";
+import { generateKeypair, type Keypair } from "@skillpack/shared";
 
 export function KeysPage() {
   const [kp, setKp] = useState<Keypair | null>(null);
@@ -22,8 +22,8 @@ export function KeysPage() {
       <header>
         <h1 className="text-2xl font-semibold">Keys</h1>
         <p className="text-sm text-ink-600">
-          SkillHub identities are Ed25519 keypairs. Generate one in your browser to inspect the format, or use{" "}
-          <code className="code">skillhub init</code> on the command line for the canonical flow.
+          Skillpack identities are Ed25519 keypairs. Generate one in your browser to inspect the format, or use{" "}
+          <code className="code">skillpack init</code> on the command line for the canonical flow.
         </p>
       </header>
 
@@ -62,9 +62,9 @@ export function KeysPage() {
       <div className="card text-sm space-y-2">
         <h2 className="text-sm font-semibold">Where the CLI stores your keys</h2>
         <ul className="list-disc list-inside text-ink-600">
-          <li>macOS / Linux: <code className="code">~/.skillhub/keys.json</code></li>
-          <li>Windows: <code className="code">%USERPROFILE%\.skillhub\keys.json</code></li>
-          <li>Override with the <code className="code">SKILLHUB_HOME</code> env var.</li>
+          <li>macOS / Linux: <code className="code">~/.skillpack/keys.json</code></li>
+          <li>Windows: <code className="code">%USERPROFILE%\.skillpack\keys.json</code></li>
+          <li>Override with the <code className="code">SKILLPACK_HOME</code> env var.</li>
         </ul>
       </div>
     </article>

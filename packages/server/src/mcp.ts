@@ -6,7 +6,7 @@
  *   - search_skills(query, framework?, limit?, semantic?)
  *   - get_skill(author, name, version?)
  *
- * Transport: stdio. Run via `pnpm --filter @skillhub/server mcp` or
+ * Transport: stdio. Run via `pnpm --filter @skillpack/server mcp` or
  * `node packages/server/dist/mcp.js`.
  */
 
@@ -16,12 +16,15 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { loadConfig } from "./config.js";
 import { openDb } from "./db.js";
 import { SkillStorage } from "./storage.js";
 import { EmbeddingService } from "./embeddings.js";
 import { Registry } from "./registry.js";
-import { compareVersions, FrameworkSchema } from "@skillhub/shared";
+import { compareVersions, FrameworkSchema, verifyManifest } from "@skillpack/shared";
 
 const config = loadConfig();
 const db = openDb(config.dbPath);
@@ -30,7 +33,7 @@ const embeddings = new EmbeddingService(config.embeddingModel, config.enableEmbe
 const registry = new Registry(db, storage, embeddings);
 
 const server = new Server(
-  { name: "skillhub", version: "0.1.0" },
+  { name: "skillpack", version: "0.1.0" },
   { capabilities: { tools: {} } },
 );
 
@@ -38,7 +41,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: "search_skills",
-      description: "Search the SkillHub registry by keyword and/or semantic similarity.",
+      description: "Search the Skillpack registry by keyword and/or semantic similarity.",
       inputSchema: {
         type: "object",
         properties: {
@@ -63,6 +66,26 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           author: { type: "string" },
           name: { type: "string" },
           version: { type: "string" },
+        },
+        required: ["author", "name"],
+      },
+    },
+    {
+      name: "install_skill",
+      description:
+        "Download a skill, verify its signature, and write it to the local install root. " +
+        "Returns the on-disk path. Use this when the agent has chosen a skill and wants to run it.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          author: { type: "string" },
+          name: { type: "string" },
+          version: { type: "string", description: "Defaults to latest" },
+          install_root: {
+            type: "string",
+            description:
+              "Directory to install into. Defaults to $SKILLPACK_HOME/skills or ~/.skillpack/skills",
+          },
         },
         required: ["author", "name"],
       },
@@ -112,6 +135,47 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       return { content: [{ type: "text", text: `not found: ${a.author}/${a.name}@${target}` }], isError: true };
     }
     return { content: [{ type: "text", text: JSON.stringify(manifest, null, 2) }] };
+  }
+  if (name === "install_skill") {
+    const a = args as { author: string; name: string; version?: string; install_root?: string };
+    const versions = registry.listVersions(a.author, a.name);
+    if (versions.length === 0) {
+      return { content: [{ type: "text", text: `not found: ${a.author}/${a.name}` }], isError: true };
+    }
+    const target =
+      a.version ?? [...versions].sort((x, y) => compareVersions(x.version, y.version)).pop()!.version;
+    const manifest = await registry.getManifest(a.author, a.name, target);
+    if (!manifest) {
+      return { content: [{ type: "text", text: `not found: ${a.author}/${a.name}@${target}` }], isError: true };
+    }
+    const ok = await verifyManifest(manifest);
+    if (!ok) {
+      return {
+        content: [{ type: "text", text: `signature verification FAILED for ${a.author}/${a.name}@${target}` }],
+        isError: true,
+      };
+    }
+    const root =
+      a.install_root ??
+      process.env.SKILLPACK_HOME ??
+      path.join(os.homedir(), ".skillpack");
+    const dest = path.join(root, "skills", a.author, a.name, target);
+    fs.mkdirSync(dest, { recursive: true });
+    fs.writeFileSync(path.join(dest, "skill.json"), JSON.stringify(manifest, null, 2));
+    if (manifest.readme) fs.writeFileSync(path.join(dest, "README.md"), manifest.readme);
+    registry.recordDownload(a.author, a.name, target);
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            { installed: `${a.author}/${a.name}@${target}`, path: dest, signature: "verified" },
+            null,
+            2,
+          ),
+        },
+      ],
+    };
   }
   return { content: [{ type: "text", text: `unknown tool: ${name}` }], isError: true };
 });

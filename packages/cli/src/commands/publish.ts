@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import kleur from "kleur";
-import { SkillManifestCoreSchema, signManifest } from "@skillhub/shared";
+import { SkillManifestCoreSchema, signManifest } from "@skillpack/shared";
 import { activeKeypair } from "../keys.js";
 import { loadConfig } from "../paths.js";
 import { ApiClient } from "../api.js";

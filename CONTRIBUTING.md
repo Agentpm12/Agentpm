@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for your interest in SkillHub.
+Thanks for your interest in Skillpack.
 
 ## Local dev
 
 ```bash
 pnpm install
-pnpm --filter @skillhub/shared build
+pnpm --filter @skillpack/shared build
 pnpm dev:server    # http://127.0.0.1:3030
 pnpm dev:web       # http://127.0.0.1:5173 (proxies /v1 → :3030)
 pnpm seed          # publish the 5 example skills
@@ -14,7 +14,7 @@ pnpm seed          # publish the 5 example skills
 
 The `shared` package compiles to `dist/` and the other packages consume
 that compiled output via the workspace import. Rebuild shared whenever
-you touch it: `pnpm --filter @skillhub/shared build`.
+you touch it: `pnpm --filter @skillpack/shared build`.
 
 ## Tests
 
@@ -24,7 +24,7 @@ canonical-JSON and sign/verify path has direct coverage in
 touching the manifest schema or signing layer — that's the trust root.
 
 ```bash
-pnpm --filter @skillhub/shared test
+pnpm --filter @skillpack/shared test
 ```
 
 ## Layout
@@ -33,7 +33,7 @@ pnpm --filter @skillhub/shared test
 packages/
   shared/   # Zod schema, ed25519, canonical JSON, semver compare
   server/   # Fastify REST + SQLite + MCP
-  cli/      # skillhub command-line client
+  cli/      # skillpack command-line client
   web/      # React UI (Vite + Tailwind)
 scripts/    # seed and ops scripts
 seeds/      # example skill manifests
@@ -52,7 +52,7 @@ seeds/      # example skill manifests
 
 ## Adding a new endpoint
 
-1. Define the request/response shape in `@skillhub/shared` if it should
+1. Define the request/response shape in `@skillpack/shared` if it should
    be reusable across CLI / web / server.
 2. Add the route in `packages/server/src/server.ts`. Use the Zod schema
    for validation; rely on the central error handler for HTTP status

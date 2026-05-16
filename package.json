@@ -1,14 +1,14 @@
 {
-  "name": "skillhub",
+  "name": "skillpack",
   "version": "0.1.0",
   "private": true,
-  "description": "Open-source, framework-agnostic skill registry for AI agents",
+  "description": "Skillpack — open-source, framework-agnostic skill registry for AI agents",
   "license": "MIT",
   "packageManager": "pnpm@9.0.0",
   "scripts": {
     "build": "pnpm -r --filter \"./packages/*\" build",
-    "dev:server": "pnpm --filter @skillhub/server dev",
-    "dev:web": "pnpm --filter @skillhub/web dev",
+    "dev:server": "pnpm --filter @skillpack/server dev",
+    "dev:web": "pnpm --filter @skillpack/web dev",
     "dev": "pnpm -r --parallel --filter \"./packages/*\" dev",
     "test": "pnpm -r --filter \"./packages/*\" test",
     "lint": "pnpm -r --filter \"./packages/*\" lint",

@@ -15,17 +15,17 @@ export interface ServerConfig {
 }
 
 export function loadConfig(): ServerConfig {
-  const root = process.env.SKILLHUB_DATA_DIR
-    ? path.resolve(process.env.SKILLHUB_DATA_DIR)
+  const root = process.env.SKILLPACK_DATA_DIR
+    ? path.resolve(process.env.SKILLPACK_DATA_DIR)
     : path.resolve(__dirname, "..", "..", "..", "data");
   return {
     port: Number(process.env.PORT ?? 3030),
     host: process.env.HOST ?? "127.0.0.1",
     dataDir: root,
-    dbPath: path.join(root, "skillhub.db"),
+    dbPath: path.join(root, "skillpack.db"),
     skillsDir: path.join(root, "skills"),
-    enableEmbeddings: process.env.SKILLHUB_DISABLE_EMBEDDINGS !== "1",
-    embeddingModel: process.env.SKILLHUB_EMBED_MODEL ?? "Xenova/all-MiniLM-L6-v2",
-    corsOrigin: process.env.SKILLHUB_CORS ?? true,
+    enableEmbeddings: process.env.SKILLPACK_DISABLE_EMBEDDINGS !== "1",
+    embeddingModel: process.env.SKILLPACK_EMBED_MODEL ?? "Xenova/all-MiniLM-L6-v2",
+    corsOrigin: process.env.SKILLPACK_CORS ?? true,
   };
 }

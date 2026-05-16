@@ -1,11 +1,11 @@
 import kleur from "kleur";
 import { ApiClient } from "../api.js";
 import { loadConfig } from "../paths.js";
-import { compareVersions } from "@skillhub/shared";
+import { compareVersions } from "@skillpack/shared";
 
 export async function cmdInfo(argv: string[]): Promise<void> {
   if (argv.length === 0) {
-    throw new Error("usage: skillhub info <author/name>[@version]");
+    throw new Error("usage: skillpack info <author/name>[@version]");
   }
   const match = /^([a-z0-9_-]+)\/([a-z0-9_-]+)(?:@(.+))?$/i.exec(argv[0]);
   if (!match) throw new Error(`invalid spec: ${argv[0]}`);

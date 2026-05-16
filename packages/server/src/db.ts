@@ -62,5 +62,19 @@ function migrate(db: DB): void {
       handle      TEXT NOT NULL UNIQUE,
       first_seen  INTEGER NOT NULL
     );
+
+    -- Per-version download counter. Bumped on every successful tarball
+    -- fetch. Kept in its own row to avoid contention with the read-heavy
+    -- skill_versions table.
+    CREATE TABLE IF NOT EXISTS downloads (
+      author       TEXT NOT NULL,
+      name         TEXT NOT NULL,
+      version      TEXT NOT NULL,
+      count        INTEGER NOT NULL DEFAULT 0,
+      last_at      INTEGER,
+      PRIMARY KEY (author, name, version),
+      FOREIGN KEY (author, name, version)
+        REFERENCES skill_versions(author, name, version) ON DELETE CASCADE
+    );
   `);
 }
