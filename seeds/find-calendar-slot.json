@@ -1,0 +1,24 @@
+{
+  "name": "find-calendar-slot",
+  "version": "1.0.0",
+  "description": "Find a free time slot across one or more calendars (Google, ICS feeds) for a meeting of a given length, within working hours.",
+  "trigger_patterns": [
+    "find a meeting time",
+    "when am i free",
+    "schedule a 30 min slot"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "calendars": { "type": "array", "required": true, "description": "ICS URLs or Google calendar IDs" },
+    "duration":  { "type": "number", "required": true, "description": "Minutes" },
+    "horizon":   { "type": "string", "default": "7d", "description": "How far ahead to look" },
+    "working_hours": { "type": "object", "default": { "start": "09:00", "end": "18:00", "tz": "local" } }
+  },
+  "tools_required": ["http"],
+  "tags": ["calendar", "scheduling", "productivity"],
+  "steps": [
+    { "id": "fetch", "tool": "http", "description": "Pull each calendar as ICS, parse VEVENTs in the horizon" },
+    { "id": "merge", "description": "Union busy intervals, clip to working_hours" },
+    { "id": "search", "description": "Find the earliest gap >= {{duration}} minutes; return top 3 candidates" }
+  ]
+}

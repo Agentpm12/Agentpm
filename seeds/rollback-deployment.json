@@ -1,0 +1,22 @@
+{
+  "name": "rollback-deployment",
+  "version": "1.0.0",
+  "description": "Roll back the current Kubernetes deployment to its previous ReplicaSet. Waits for the rollback to settle and reports the resulting image tag.",
+  "trigger_patterns": [
+    "rollback the deployment",
+    "revert staging",
+    "undo the deploy"
+  ],
+  "frameworks": ["hermes", "openclaw", "generic"],
+  "parameters": {
+    "namespace": { "type": "string", "default": "staging" },
+    "service": { "type": "string", "required": true }
+  },
+  "tools_required": ["shell", "kubectl"],
+  "tags": ["devops", "kubernetes", "incident"],
+  "steps": [
+    { "id": "rollback", "tool": "shell", "action": "kubectl rollout undo deploy/{{service}} -n {{namespace}}" },
+    { "id": "wait", "tool": "shell", "action": "kubectl rollout status deploy/{{service}} -n {{namespace}}" },
+    { "id": "report", "tool": "shell", "action": "kubectl get deploy/{{service}} -n {{namespace}} -o jsonpath='{.spec.template.spec.containers[0].image}'" }
+  ]
+}

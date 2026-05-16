@@ -1,0 +1,61 @@
+# Fly.io app config for the public Skillpack registry.
+#
+# First-time setup:
+#   fly launch --no-deploy --copy-config        # picks app name + region
+#   fly volumes create skillpack_data --size 3 --region <region>
+#   fly secrets set SKILLPACK_CORS=https://skillpack.dev
+#   fly deploy
+#
+# Anything you change here is picked up on the next `fly deploy`.
+
+app = "skillpack"
+primary_region = "ord"   # change to closest region: iad, fra, sin, syd…
+kill_signal = "SIGINT"
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "3030"
+  SKILLPACK_DATA_DIR = "/data"
+  NODE_ENV = "production"
+  # Embeddings are on by default. Set to "1" in [env] to disable
+  # if you want to save ~250 MB RAM at the cost of semantic search.
+  SKILLPACK_DISABLE_EMBEDDINGS = "0"
+
+[[mounts]]
+  source = "skillpack_data"
+  destination = "/data"
+  initial_size = "3gb"
+
+[http_service]
+  internal_port = 3030
+  force_https = true
+  auto_stop_machines  = "stop"   # scale to zero when idle
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 100
+    hard_limit = 200
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/v1/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"   # bump to 2gb if you keep embeddings on and see OOMs
+  cpu_kind = "shared"
+  cpus = 1
+
+[deploy]
+  release_command = "node -e \"console.log('Skillpack release: ' + require('./packages/server/package.json').version)\""
+  strategy = "rolling"

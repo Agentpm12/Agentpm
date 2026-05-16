@@ -1,0 +1,75 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build · test · typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: install
+        run: pnpm install --frozen-lockfile=false
+
+      - name: build shared
+        run: pnpm --filter @skillpack/shared build
+
+      - name: build server
+        run: pnpm --filter @skillpack/server build
+
+      - name: build cli
+        run: pnpm --filter @skillpack/cli build
+
+      - name: typecheck web
+        run: pnpm --filter @skillpack/web build
+        env:
+          # Skip the embedding model download in CI — it's a 25 MB pull
+          # and not needed to typecheck the web bundle.
+          SKILLPACK_DISABLE_EMBEDDINGS: "1"
+
+      - name: test
+        run: pnpm --filter @skillpack/shared test
+
+      - name: integration smoke (publish + search + install)
+        run: node scripts/smoke.mjs
+        env:
+          SKILLPACK_DISABLE_EMBEDDINGS: "1"
+
+  docker:
+    name: docker image builds
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: build (no push — just validate the Dockerfile)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: skillpack:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

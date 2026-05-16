@@ -1,0 +1,46 @@
+[Unit]
+Description=Skillpack registry server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=skillpack
+Group=skillpack
+WorkingDirectory=/opt/skillpack
+ExecStart=/usr/bin/node /opt/skillpack/packages/server/dist/bin.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=skillpack
+
+Environment="NODE_ENV=production"
+Environment="HOST=127.0.0.1"
+Environment="PORT=3030"
+Environment="SKILLPACK_DATA_DIR=/var/lib/skillpack"
+# Override the embedding model if you want a smaller/faster one.
+# Environment="SKILLPACK_EMBED_MODEL=Xenova/all-MiniLM-L6-v2"
+
+# Hardening — limits the damage a compromised process can do.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false   # onnxruntime needs JIT pages
+ReadWritePaths=/var/lib/skillpack
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+# Resource ceilings — generous defaults; tune to your VPS.
+MemoryMax=2G
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target

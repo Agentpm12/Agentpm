@@ -1,0 +1,23 @@
+{
+  "name": "scrape-page",
+  "version": "1.0.0",
+  "description": "Fetch a webpage, render it (optionally with JS), and extract structured data using CSS selectors or auto-detected article content.",
+  "trigger_patterns": [
+    "scrape this page",
+    "extract data from this url",
+    "get the content of this page"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "url":       { "type": "string", "required": true },
+    "selectors": { "type": "object", "description": "Map of fieldName -> CSS selector" },
+    "render_js": { "type": "boolean", "default": false }
+  },
+  "tools_required": ["http", "browser"],
+  "tags": ["web", "scraping", "data"],
+  "steps": [
+    { "id": "fetch", "description": "If render_js, use a headless browser; otherwise plain HTTP" },
+    { "id": "extract", "description": "If selectors are provided, apply them; else run a readability-style article extractor" },
+    { "id": "shape", "description": "Strip whitespace, decode entities, return JSON" }
+  ]
+}

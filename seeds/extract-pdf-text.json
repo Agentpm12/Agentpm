@@ -1,0 +1,23 @@
+{
+  "name": "extract-pdf-text",
+  "version": "1.0.0",
+  "description": "Extract structured text from a PDF, preserving page boundaries and headings. Falls back to OCR for image-only PDFs.",
+  "trigger_patterns": [
+    "extract text from this pdf",
+    "read the pdf",
+    "ocr this document"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "path":      { "type": "string", "required": true },
+    "pages":     { "type": "string", "description": "Page range like '1-5' or '3,7,9'" },
+    "ocr_lang":  { "type": "string", "default": "eng" }
+  },
+  "tools_required": ["fs", "shell"],
+  "tags": ["pdf", "extraction", "documents"],
+  "steps": [
+    { "id": "probe", "tool": "shell", "description": "pdfinfo to detect page count and whether the PDF has embedded text" },
+    { "id": "extract", "tool": "shell", "description": "pdftotext if text layer exists, else tesseract OCR" },
+    { "id": "structure", "description": "Group by page; detect headings by font-size heuristic" }
+  ]
+}

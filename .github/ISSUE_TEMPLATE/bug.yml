@@ -1,0 +1,67 @@
+name: 🐛 Bug report
+description: Something is broken or behaves unexpectedly.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing! A reproducer beats a long description every time.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      placeholder: I ran `skillpack install foo/bar` and got…
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproducer
+      description: Smallest commands or code that reproduces the bug. Trim aggressively.
+      render: bash
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - "@skillpack/server"
+        - "@skillpack/cli"
+        - "@skillpack/web"
+        - "@skillpack/shared"
+        - "MCP server"
+        - "Deploy (Fly / Hetzner / Docker)"
+        - "Not sure"
+
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "git rev-parse --short HEAD"
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "macOS 14.5, Node 20.12, pnpm 9"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant snippets only. Redact tokens/keys.
+      render: text

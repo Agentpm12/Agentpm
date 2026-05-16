@@ -1,0 +1,22 @@
+{
+  "name": "generate-changelog",
+  "version": "1.0.0",
+  "description": "Generate a human-readable changelog between two git refs by grouping commits into Features / Fixes / Internal based on conventional-commit prefixes.",
+  "trigger_patterns": [
+    "generate the changelog",
+    "what changed since the last release",
+    "release notes"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "from": { "type": "string", "default": "last-tag", "description": "ref or 'last-tag'" },
+    "to": { "type": "string", "default": "HEAD" }
+  },
+  "tools_required": ["shell"],
+  "tags": ["release", "developer-loop"],
+  "steps": [
+    { "id": "resolve-from", "tool": "shell", "description": "If {{from}}=='last-tag', resolve via git describe --tags --abbrev=0" },
+    { "id": "log", "tool": "shell", "action": "git log {{from}}..{{to}} --pretty=format:'%H|%s|%an'" },
+    { "id": "group", "description": "Bucket commits by feat/fix/refactor/docs/chore prefix; emit markdown" }
+  ]
+}

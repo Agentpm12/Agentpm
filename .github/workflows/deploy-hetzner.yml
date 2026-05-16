@@ -1,0 +1,45 @@
+name: deploy-hetzner
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hetzner-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ssh deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ vars.HETZNER_ENABLED == 'true' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install ssh key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.HETZNER_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${{ vars.HETZNER_SSH_PORT || '22' }}" -H "${{ vars.HETZNER_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: run update.sh on the box
+        run: |
+          ssh -p "${{ vars.HETZNER_SSH_PORT || '22' }}" \
+              "${{ vars.HETZNER_USER }}@${{ vars.HETZNER_HOST }}" \
+              "sudo /opt/skillpack/deploy/hetzner/update.sh"
+
+      - name: smoke
+        run: |
+          for i in {1..20}; do
+            if curl -fsS "https://${{ vars.HETZNER_DOMAIN }}/v1/health" >/dev/null; then
+              echo "post-deploy health: ok"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "post-deploy health check failed"
+          exit 1

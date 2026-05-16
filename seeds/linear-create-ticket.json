@@ -1,0 +1,26 @@
+{
+  "name": "linear-create-ticket",
+  "version": "1.0.0",
+  "description": "Create a Linear issue in a given team with title, description, priority, and labels. Returns the new issue URL.",
+  "trigger_patterns": [
+    "create a linear ticket",
+    "file this in linear",
+    "open a linear issue"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "team":     { "type": "string", "required": true, "description": "Team key, e.g. ENG" },
+    "title":    { "type": "string", "required": true },
+    "body":     { "type": "string", "default": "" },
+    "priority": { "type": "number", "default": 0, "description": "0=none, 1=urgent…4=low" },
+    "labels":   { "type": "array", "default": [] }
+  },
+  "tools_required": ["http"],
+  "tags": ["linear", "project-management"],
+  "steps": [
+    { "id": "auth", "description": "Read LINEAR_API_KEY from env" },
+    { "id": "lookup-team", "tool": "http", "description": "GraphQL: resolve {{team}} key to a team id" },
+    { "id": "create", "tool": "http", "action": "POST https://api.linear.app/graphql", "inputs": { "mutation": "issueCreate" } },
+    { "id": "report", "description": "Return the issue.url and identifier from the response" }
+  ]
+}

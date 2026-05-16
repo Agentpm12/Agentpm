@@ -1,0 +1,23 @@
+{
+  "name": "schedule-reminder",
+  "version": "1.0.0",
+  "description": "Schedule a reminder via local cron, systemd-timer, or a remote service (Cronitor, EasyCron). Natural-language times accepted.",
+  "trigger_patterns": [
+    "remind me to",
+    "schedule a reminder",
+    "ping me in"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "when":   { "type": "string", "required": true, "description": "e.g. 'tomorrow 9am', 'in 30 minutes', 'every Monday'" },
+    "message":{ "type": "string", "required": true },
+    "channel":{ "type": "string", "default": "stdout", "enum": ["stdout", "slack", "email", "discord"] }
+  },
+  "tools_required": ["shell"],
+  "tags": ["productivity", "scheduling"],
+  "steps": [
+    { "id": "parse", "description": "Convert {{when}} into either a cron expression or a one-off datetime" },
+    { "id": "install", "tool": "shell", "description": "Write a systemd-timer (recurring) or `at` job (one-off)" },
+    { "id": "report", "description": "Echo the resolved time and how to cancel" }
+  ]
+}

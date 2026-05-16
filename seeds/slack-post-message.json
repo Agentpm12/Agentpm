@@ -1,0 +1,24 @@
+{
+  "name": "slack-post-message",
+  "version": "1.0.0",
+  "description": "Post a message to a Slack channel via webhook or Web API. Supports blocks, thread replies, and ephemeral messages.",
+  "trigger_patterns": [
+    "post to slack",
+    "send a slack message",
+    "announce in slack"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "channel":     { "type": "string", "required": true },
+    "text":        { "type": "string", "required": true },
+    "thread_ts":   { "type": "string", "description": "Reply into thread" },
+    "ephemeral_user": { "type": "string", "description": "If set, only this user sees the message" }
+  },
+  "tools_required": ["http"],
+  "tags": ["slack", "notification", "chat"],
+  "steps": [
+    { "id": "auth", "description": "Read SLACK_BOT_TOKEN or SLACK_WEBHOOK_URL from env" },
+    { "id": "post", "tool": "http", "action": "POST https://slack.com/api/chat.postMessage" },
+    { "id": "verify", "description": "Confirm response.ok==true and surface response.ts" }
+  ]
+}

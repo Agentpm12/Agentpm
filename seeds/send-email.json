@@ -1,0 +1,26 @@
+{
+  "name": "send-email",
+  "version": "1.0.0",
+  "description": "Send a transactional email via SMTP or a provider API (Resend, SendGrid, Postmark). Validates addresses and supports attachments.",
+  "trigger_patterns": [
+    "send an email",
+    "email this to",
+    "compose and send a message"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "to":      { "type": "array", "required": true, "description": "list of recipient addresses" },
+    "subject": { "type": "string", "required": true },
+    "body":    { "type": "string", "required": true },
+    "html":    { "type": "boolean", "default": false },
+    "from":    { "type": "string", "description": "override default sender" },
+    "attachments": { "type": "array", "default": [] }
+  },
+  "tools_required": ["smtp", "http"],
+  "tags": ["email", "communication"],
+  "steps": [
+    { "id": "validate", "description": "RFC 5322 address validation on every recipient" },
+    { "id": "render", "description": "If html=true, sanitize the body; otherwise wrap as text/plain" },
+    { "id": "send", "tool": "smtp", "description": "Send via SMTP_* env or fall back to provider API" }
+  ]
+}

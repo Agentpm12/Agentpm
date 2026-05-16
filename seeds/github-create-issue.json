@@ -1,0 +1,25 @@
+{
+  "name": "github-create-issue",
+  "version": "1.0.0",
+  "description": "Open a GitHub issue with a title, body, labels, and optional assignees. Uses the gh CLI when available, falls back to the REST API.",
+  "trigger_patterns": [
+    "open a github issue",
+    "file a bug on github",
+    "create issue in this repo"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "repo":     { "type": "string", "required": true, "description": "owner/repo" },
+    "title":    { "type": "string", "required": true },
+    "body":     { "type": "string", "default": "" },
+    "labels":   { "type": "array", "default": [] },
+    "assignees":{ "type": "array", "default": [] }
+  },
+  "tools_required": ["shell", "http"],
+  "tags": ["github", "project-management"],
+  "steps": [
+    { "id": "detect", "description": "Check if `gh` is on PATH and authenticated" },
+    { "id": "create", "tool": "shell", "action": "gh issue create --repo {{repo}} --title {{title}} --body {{body}} --label {{labels}} --assignee {{assignees}}" },
+    { "id": "fallback", "tool": "http", "description": "If gh is unavailable, POST to /repos/{{repo}}/issues with a GITHUB_TOKEN" }
+  ]
+}

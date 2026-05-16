@@ -1,0 +1,23 @@
+{
+  "name": "github-comment",
+  "version": "1.0.0",
+  "description": "Post a comment on a GitHub issue or pull request. Supports markdown, @mentions, and quote-replies.",
+  "trigger_patterns": [
+    "comment on the pr",
+    "reply to that issue",
+    "post a comment on github"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "url":   { "type": "string", "required": true, "description": "Full issue or PR URL" },
+    "body":  { "type": "string", "required": true },
+    "reply_to": { "type": "string", "description": "Optional: comment ID to quote-reply" }
+  },
+  "tools_required": ["shell", "http"],
+  "tags": ["github", "collaboration"],
+  "steps": [
+    { "id": "parse", "description": "Extract owner/repo/number from {{url}}" },
+    { "id": "quote",  "description": "If reply_to is set, fetch that comment and prepend a > quote" },
+    { "id": "post",   "tool": "shell", "action": "gh issue comment {{number}} --repo {{owner}}/{{repo}} --body {{body}}" }
+  ]
+}

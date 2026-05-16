@@ -1,0 +1,23 @@
+{
+  "name": "view-recent-logs",
+  "version": "1.0.0",
+  "description": "Tail the last N log lines from a Kubernetes pod or local service, grouped by container, with timestamps normalized to the local timezone.",
+  "trigger_patterns": [
+    "show recent logs",
+    "tail the logs",
+    "what's in the logs"
+  ],
+  "frameworks": ["hermes", "openclaw", "generic"],
+  "parameters": {
+    "target": { "type": "string", "required": true, "description": "pod/deploy name or systemd unit" },
+    "lines": { "type": "number", "default": 200 },
+    "since": { "type": "string", "default": "10m" }
+  },
+  "tools_required": ["shell", "kubectl"],
+  "tags": ["devops", "logs", "debugging"],
+  "steps": [
+    { "id": "detect", "description": "Decide between kubectl logs and journalctl based on the target shape" },
+    { "id": "fetch", "tool": "shell", "action": "kubectl logs {{target}} --tail={{lines}} --since={{since}} --timestamps" },
+    { "id": "normalize", "description": "Convert timestamps to local timezone and group by container" }
+  ]
+}

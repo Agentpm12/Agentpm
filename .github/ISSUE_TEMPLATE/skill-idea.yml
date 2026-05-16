@@ -1,0 +1,53 @@
+name: 🧩 Skill idea
+description: A skill you'd publish or wish existed in the registry.
+labels: ["skill-idea", "good-first-issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Skill ideas are the easiest way to contribute — they don't touch
+        any TypeScript. You can either author and publish the skill
+        yourself, or describe it here and let someone else pick it up.
+
+  - type: input
+    id: name
+    attributes:
+      label: Skill name
+      placeholder: deploy-to-railway
+    validations:
+      required: true
+
+  - type: input
+    id: description
+    attributes:
+      label: One-line description
+      placeholder: Builds the current branch and deploys it to Railway.
+    validations:
+      required: true
+
+  - type: textarea
+    id: triggers
+    attributes:
+      label: Trigger patterns
+      placeholder: |
+        - deploy to railway
+        - push to railway
+        - ship to railway
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: frameworks
+    attributes:
+      label: Frameworks
+      options:
+        - label: hermes
+        - label: openclaw
+        - label: openhuman
+        - label: generic
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps (rough)
+      description: Doesn't have to be exact — what does the skill do, end to end?

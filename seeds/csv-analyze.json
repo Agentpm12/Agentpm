@@ -1,0 +1,23 @@
+{
+  "name": "csv-analyze",
+  "version": "1.0.0",
+  "description": "Profile a CSV file: row count, column types, null rates, value distributions, and obvious anomalies. Designed for quick triage before deeper analysis.",
+  "trigger_patterns": [
+    "analyze this csv",
+    "profile the data",
+    "what's in this spreadsheet"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "path":      { "type": "string", "required": true },
+    "delimiter": { "type": "string", "default": "," },
+    "sample":    { "type": "number", "default": 10000, "description": "Max rows to read; 0 = all" }
+  },
+  "tools_required": ["fs"],
+  "tags": ["data", "analysis", "csv"],
+  "steps": [
+    { "id": "read", "tool": "fs", "description": "Stream the CSV, sniff delimiter if {{delimiter}} is ambiguous" },
+    { "id": "infer", "description": "For each column: type, null rate, unique count, min/max, top-5 values" },
+    { "id": "anomalies", "description": "Flag columns with mixed types, dates outside reasonable ranges, or >50% nulls" }
+  ]
+}

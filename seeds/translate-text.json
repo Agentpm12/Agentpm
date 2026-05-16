@@ -1,0 +1,25 @@
+{
+  "name": "translate-text",
+  "version": "1.0.0",
+  "description": "Translate text between languages with auto-detection of the source language. Preserves markdown formatting, code blocks, and entity references.",
+  "trigger_patterns": [
+    "translate this",
+    "what does this say in english",
+    "convert to spanish"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "text":   { "type": "string", "required": true },
+    "target": { "type": "string", "required": true, "description": "BCP-47 code, e.g. en, es, ja, pt-BR" },
+    "source": { "type": "string", "default": "auto" },
+    "preserve_markdown": { "type": "boolean", "default": true }
+  },
+  "tools_required": ["llm"],
+  "tags": ["translation", "language", "llm"],
+  "steps": [
+    { "id": "detect", "description": "If source=auto, detect language; skip work if it's already {{target}}" },
+    { "id": "mask",   "description": "If preserve_markdown, replace code blocks and links with placeholders" },
+    { "id": "translate", "tool": "llm", "description": "Translate the masked text to {{target}}" },
+    { "id": "unmask", "description": "Restore placeholders" }
+  ]
+}

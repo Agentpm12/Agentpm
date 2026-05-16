@@ -1,0 +1,23 @@
+{
+  "name": "classify-text",
+  "version": "1.0.0",
+  "description": "Classify a piece of text against a fixed label set using an LLM. Returns the predicted label, confidence, and a short rationale.",
+  "trigger_patterns": [
+    "classify this text",
+    "what category is this",
+    "label these inputs"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "text":   { "type": "string", "required": true },
+    "labels": { "type": "array", "required": true, "description": "Allowed categories" },
+    "multi":  { "type": "boolean", "default": false, "description": "Allow multiple labels per item" }
+  },
+  "tools_required": ["llm"],
+  "tags": ["classification", "llm"],
+  "steps": [
+    { "id": "prompt", "description": "Build a constrained prompt enumerating the labels and the multi-label policy" },
+    { "id": "infer", "tool": "llm", "description": "Run a small, fast model — temperature=0" },
+    { "id": "parse",  "description": "Validate the response is one of {{labels}}; else retry once with stricter prompt" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "screenshot-url",
+  "version": "1.0.0",
+  "description": "Render a URL in a headless browser and capture a PNG screenshot. Supports full-page, viewport-only, and per-selector captures.",
+  "trigger_patterns": [
+    "screenshot this url",
+    "take a screenshot of",
+    "capture the page"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "url":       { "type": "string", "required": true },
+    "selector":  { "type": "string", "description": "Optional CSS selector to clip to" },
+    "viewport":  { "type": "object", "default": { "width": 1280, "height": 800 } },
+    "full_page": { "type": "boolean", "default": true },
+    "wait":      { "type": "string", "default": "networkidle", "enum": ["load", "domcontentloaded", "networkidle"] }
+  },
+  "tools_required": ["browser"],
+  "tags": ["web", "visualization"],
+  "steps": [
+    { "id": "launch", "tool": "browser", "description": "Spin up a chromium instance with the given viewport" },
+    { "id": "navigate", "tool": "browser", "action": "goto {{url}} waitUntil={{wait}}" },
+    { "id": "capture", "tool": "browser", "description": "Screenshot — selector-clipped if selector is set, else full_page" }
+  ]
+}

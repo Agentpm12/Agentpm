@@ -1,0 +1,24 @@
+{
+  "name": "dedupe-folder",
+  "version": "1.0.0",
+  "description": "Find duplicate files in a directory by content hash. Lets you keep the oldest, newest, or shortest-named copy and delete the rest.",
+  "trigger_patterns": [
+    "find duplicate files",
+    "dedupe this folder",
+    "remove duplicates"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "directory": { "type": "string", "required": true },
+    "keep":      { "type": "string", "default": "oldest", "enum": ["oldest", "newest", "shortest_name"] },
+    "min_size":  { "type": "number", "default": 1024, "description": "Ignore files smaller than this many bytes" },
+    "dry_run":   { "type": "boolean", "default": true }
+  },
+  "tools_required": ["fs"],
+  "tags": ["files", "cleanup"],
+  "steps": [
+    { "id": "scan", "tool": "fs", "description": "Walk the tree; group files first by size, then by SHA-256" },
+    { "id": "pick", "description": "For each duplicate group, pick the keeper per {{keep}}" },
+    { "id": "delete", "description": "If !dry_run, unlink the non-keepers; emit a report" }
+  ]
+}

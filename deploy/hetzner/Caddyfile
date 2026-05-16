@@ -1,0 +1,45 @@
+# Caddy reverse proxy with automatic Let's Encrypt HTTPS.
+# install.sh substitutes {{DOMAIN}} at provisioning time.
+
+{{DOMAIN}}, www.{{DOMAIN}} {
+    encode zstd gzip
+
+    # Sensible defaults for a public API:
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        # CORS is handled at the app layer (Fastify @fastify/cors).
+        -Server
+    }
+
+    # The web UI build (if you serve it from the same box) lives at /.
+    # If you only host the API here, comment this block out.
+    @assets {
+        path /assets/* /favicon.ico /index.html
+    }
+    handle @assets {
+        root * /opt/skillpack/packages/web/dist
+        file_server
+    }
+
+    # Everything API-shaped goes to the Node process.
+    @api {
+        path /v1/* /
+    }
+    handle @api {
+        reverse_proxy 127.0.0.1:3030 {
+            health_uri /v1/health
+            health_interval 30s
+            health_timeout 5s
+        }
+    }
+
+    log {
+        output file /var/log/caddy/skillpack.log {
+            roll_size 50mb
+            roll_keep 7
+        }
+        format console
+    }
+}

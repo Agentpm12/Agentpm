@@ -1,0 +1,42 @@
+name: deploy-fly
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only one deploy at a time per branch.
+concurrency:
+  group: deploy-fly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: fly deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only runs if you've actually set up Fly. Set the secret to a real
+    # token (https://fly.io/docs/flyctl/auth-token/) to enable.
+    if: ${{ vars.FLY_ENABLED == 'true' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: deploy
+        run: flyctl deploy --remote-only --strategy rolling
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: smoke
+        run: |
+          for i in {1..20}; do
+            if curl -fsS "https://${{ vars.FLY_HOSTNAME }}/v1/health" >/dev/null; then
+              echo "post-deploy health: ok"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "post-deploy health check failed"
+          exit 1

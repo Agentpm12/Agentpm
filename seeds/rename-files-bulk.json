@@ -1,0 +1,24 @@
+{
+  "name": "rename-files-bulk",
+  "version": "1.0.0",
+  "description": "Bulk-rename files in a directory using a pattern. Supports regex capture groups, sequence numbers, and dry-run mode.",
+  "trigger_patterns": [
+    "rename these files",
+    "bulk rename",
+    "rename everything in this folder"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "directory": { "type": "string", "required": true },
+    "match":     { "type": "string", "required": true, "description": "Regex with capture groups" },
+    "replace":   { "type": "string", "required": true, "description": "Template using $1, $2, {seq:03d}" },
+    "dry_run":   { "type": "boolean", "default": true }
+  },
+  "tools_required": ["fs"],
+  "tags": ["files", "automation"],
+  "steps": [
+    { "id": "list", "tool": "fs", "description": "Enumerate files; skip directories unless asked" },
+    { "id": "plan", "description": "Compute (old → new) pairs; fail closed if any collision" },
+    { "id": "execute", "description": "If !dry_run, perform the renames in a stable order" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "dependency-audit",
+  "version": "1.0.0",
+  "description": "Run the project's package-manager audit (pnpm/npm/yarn/pip-audit/cargo-audit) and group the findings by severity. Filters out advisories with no patched version.",
+  "trigger_patterns": [
+    "audit dependencies",
+    "check for vulns",
+    "any cves in our deps"
+  ],
+  "frameworks": ["hermes", "openclaw", "generic"],
+  "parameters": {
+    "min_severity": { "type": "string", "default": "moderate", "enum": ["low", "moderate", "high", "critical"] }
+  },
+  "tools_required": ["shell", "fs"],
+  "tags": ["security", "developer-loop"],
+  "steps": [
+    { "id": "detect", "tool": "fs", "description": "Pick the right audit command from the lockfile present" },
+    { "id": "run", "tool": "shell", "description": "Invoke the auditor with JSON output" },
+    { "id": "filter", "description": "Drop advisories below {{min_severity}} or without a fix; sort by severity desc" }
+  ]
+}

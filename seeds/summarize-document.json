@@ -1,0 +1,24 @@
+{
+  "name": "summarize-document",
+  "version": "1.0.0",
+  "description": "Summarize a long document into key points, decisions, and open questions. Handles PDFs, markdown, docx, and plain text.",
+  "trigger_patterns": [
+    "summarize this document",
+    "tldr of this file",
+    "key points from this doc"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "path":   { "type": "string", "required": true },
+    "depth":  { "type": "string", "default": "medium", "enum": ["shallow", "medium", "deep"] },
+    "format": { "type": "string", "default": "bullets", "enum": ["bullets", "prose", "outline"] }
+  },
+  "tools_required": ["fs", "llm"],
+  "tags": ["summarization", "documents", "llm"],
+  "steps": [
+    { "id": "extract", "description": "Convert to plain text via pdftotext / pandoc / direct read" },
+    { "id": "chunk", "description": "Split into ~3k-token chunks at section boundaries" },
+    { "id": "summarize", "tool": "llm", "description": "Map: per-chunk summary. Reduce: merge with awareness of {{depth}}" },
+    { "id": "render", "description": "Output as {{format}}" }
+  ]
+}

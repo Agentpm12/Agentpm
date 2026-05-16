@@ -1,0 +1,21 @@
+{
+  "name": "lint-and-format",
+  "version": "1.0.0",
+  "description": "Detect the project's linter and formatter (ESLint, Biome, ruff, gofmt, rustfmt) and run them with auto-fix. Returns a count of changed files.",
+  "trigger_patterns": [
+    "lint the project",
+    "format the code",
+    "fix code style"
+  ],
+  "frameworks": ["hermes", "openclaw", "openhuman", "generic"],
+  "parameters": {
+    "scope": { "type": "string", "default": "changed", "enum": ["changed", "all"], "description": "lint changed-since-main or the whole tree" }
+  },
+  "tools_required": ["shell", "fs"],
+  "tags": ["developer-loop", "lint", "format"],
+  "steps": [
+    { "id": "detect", "tool": "fs", "description": "Read package.json / pyproject.toml / Cargo.toml / go.mod to detect tools" },
+    { "id": "scope", "tool": "shell", "description": "If scope=changed, get the file list from git diff --name-only origin/main..." },
+    { "id": "run", "tool": "shell", "description": "Run linter --fix and formatter --write on the target file set" }
+  ]
+}

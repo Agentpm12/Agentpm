@@ -1,0 +1,21 @@
+{
+  "name": "check-deploy-status",
+  "version": "1.0.0",
+  "description": "Inspect the most recent deploy across staging and production. Reports current image tag, pod health, and time since rollout.",
+  "trigger_patterns": [
+    "what's deployed right now",
+    "check deploy status",
+    "is the latest build live"
+  ],
+  "frameworks": ["hermes", "openclaw", "generic"],
+  "parameters": {
+    "service": { "type": "string", "required": true },
+    "envs": { "type": "array", "default": ["staging", "production"] }
+  },
+  "tools_required": ["shell", "kubectl"],
+  "tags": ["devops", "kubernetes", "observability"],
+  "steps": [
+    { "id": "fetch", "description": "Loop over {{envs}} and run kubectl get deploy/{{service}} in each namespace" },
+    { "id": "summarize", "description": "Render a table: env, image, replicas, age" }
+  ]
+}
